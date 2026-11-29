@@ -510,7 +510,7 @@ body { background: linear-gradient(#f2a35a 0, #f4d596 30%, #8d8576 30%, #55524d 
 .wall.deco .sachets { display: none; }
 
 /* ===== v12: porch, layers at version check ===== */
-html { --css-version: 14; }
+html { --css-version: 15; }
 .overlay { z-index: 50; }                       /* laging nasa ibabaw ng karatula, bintana at counter */
 .toast { z-index: 60; }
 .oc { z-index: 6; }
@@ -596,3 +596,56 @@ html { --css-version: 14; }
 .item .n { margin-top: -2px; }
 @media (max-width: 430px) { .item .e { width: 52px; height: 52px; } }
 @media (prefers-reduced-motion: reduce) { .item .e .ico { transition: none; } }
+
+/* ===== v15: phone para sa Pa-load ===== */
+.loadForm { grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.ldSide { min-width: 0; }
+.ldTitle { margin: 0; font-family: "Lilita One", "Baloo 2", sans-serif; font-size: 1.25rem; color: var(--peso); text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.ldHint { margin: 2px 0 8px; font-size: .78rem; font-weight: 600; line-height: 1.2; color: var(--cream); text-shadow: 0 1px 2px #000a; }
+.ldChips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.ldChips button { min-height: 0; height: 38px; padding: 0; font-size: 1rem; background: var(--cream); border-width: 2px; border-bottom-width: 4px; }
+.ldChips button.on { background: var(--peso); }
+
+.phone {
+  width: 158px; padding: 8px 8px 10px; border: 3px solid var(--ink); border-radius: 22px;
+  background: linear-gradient(#3b3b48, #1b1b22);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .4), inset 0 0 0 2px rgba(255, 255, 255, .12);
+}
+.phSpeaker { width: 34px; height: 4px; margin: 0 auto 6px; border-radius: 3px; background: #5a5a66; }
+.phScreen {
+  padding: 5px 6px 6px; color: #fff; border: 2px solid #0e3b36; border-radius: 9px;
+  background: linear-gradient(#35b6a7, #1f8277); box-shadow: inset 0 0 8px rgba(0, 0, 0, .35);
+}
+.phBar { display: flex; justify-content: space-between; align-items: center; font-size: .68rem; font-weight: 800; opacity: .95; }
+.sig { display: inline-flex; align-items: flex-end; gap: 1px; height: 9px; }
+.sig b { width: 3px; background: #fff; border-radius: 1px; }
+.sig b:nth-child(1) { height: 3px; } .sig b:nth-child(2) { height: 5px; } .sig b:nth-child(3) { height: 7px; } .sig b:nth-child(4) { height: 9px; }
+.phField {
+  display: block; width: 100%; min-height: 0; margin: 4px 0 0; padding: 2px 5px 3px; text-align: left; color: #fff;
+  background: rgba(0, 0, 0, .22); border: 2px solid transparent; border-radius: 7px; font: inherit; box-shadow: none;
+}
+.phField:active { transform: none; }
+.phField.on { border-color: #ffe08a; background: rgba(0, 0, 0, .36); }
+.phField small { display: block; font-size: .62rem; font-weight: 700; line-height: 1.1; opacity: .85; }
+.phNum { display: flex; gap: 3px; }
+.phNum i {
+  width: 17px; height: 21px; font-style: normal; font-weight: 800; font-size: 1rem; line-height: 21px; text-align: center;
+  background: rgba(255, 255, 255, .2); border-radius: 4px;
+}
+.phNum i.cur { outline: 2px solid #ffe08a; animation: blink 1s steps(2) infinite; }
+.phAmt { display: flex; align-items: center; min-height: 24px; font-weight: 800; font-size: 1.15rem; letter-spacing: .03em; }
+.phAmt .peso { margin-right: 3px; color: #ffe08a; }
+.phAmt u { display: inline-block; width: 2px; height: 18px; margin-left: 1px; background: transparent; }
+.phAmt u.cur { background: #ffe08a; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.phKeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+.phKeys button {
+  min-height: 0; height: 34px; padding: 0; font-size: 1.05rem; font-weight: 800; background: #f2ecdd;
+  border-width: 2px; border-bottom-width: 4px; border-radius: 11px;
+}
+.phKeys button:active { border-bottom-width: 2px; transform: translateY(2px); }
+.phKeys .del { background: #ffb4a8; font-size: .72rem; }
+.phKeys .send { background: #7fd08a; font-size: .72rem; }
+.phone.bad { animation: shake .3s; }
+.phone.bad .phScreen { background: linear-gradient(#e0584c, #a8322a); }
+@media (max-width: 380px) { .phone { width: 148px; } .phNum i { width: 16px; } }
