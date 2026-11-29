@@ -9,7 +9,7 @@
   <title>Sari-Sari Store Tycoon (Beta)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <main class="game">
@@ -84,15 +84,20 @@
 
           <!-- Pa-load -->
           <div class="loadForm" id="loadForm" hidden>
-            <div class="ldRow">
-              <label>Number (5 digits)
-                <input id="ldNum" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="_ _ _ _ _">
-              </label>
-              <label>Ilo-load (₱)
-                <input id="ldAmt" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="hal. 30">
-              </label>
+            <div class="ldSide">
+              <p class="ldTitle">Pa-load</p>
+              <p class="ldHint">I-tap ang number sa phone. Pindutin naman dito ang halaga ng load.</p>
+              <div class="ldChips" id="ldChips"></div>
             </div>
-            <button id="ldSend">I-send ang Load</button>
+            <div class="phone" id="phone">
+              <div class="phSpeaker"></div>
+              <div class="phScreen">
+                <div class="phBar"><span>Load</span><i class="sig"><b></b><b></b><b></b><b></b></i></div>
+                <button type="button" class="phField on" id="phNumBtn" aria-label="Number ng customer"><small>Number</small><span class="phNum" id="phNum"></span></button>
+                <button type="button" class="phField" id="phAmtBtn" aria-label="Halaga ng load"><small>Halaga</small><span class="phAmt" id="phAmt"></span></button>
+              </div>
+              <div class="phKeys" id="phKeys"></div>
+            </div>
           </div>
 
           <!-- Sukli -->
@@ -155,7 +160,7 @@
           <button class="ghost" id="codeBtn">Save Code</button>
         </div>
         <button id="closeProfileBtn">Balik sa store</button>
-        <p class="ver">Version 14 · beta</p>
+        <p class="ver">Version 15 · beta</p>
         <button class="link" id="resetBtn">I-reset ang profile</button>
       </section>
 
@@ -216,7 +221,7 @@
     </div>
   </main>
   <div class="toast" id="toast" hidden></div>
-  <script src="art.js?v=14"></script>
-  <script src="script.js?v=14"></script>
+  <script src="art.js?v=15"></script>
+  <script src="script.js?v=15"></script>
 </body>
 </html>
