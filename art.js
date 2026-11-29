@@ -1,5 +1,5 @@
 // ===== art.js: every picture in the game is drawn with SVG (no emoji) =====
-const ART_VERSION = 13;   // chine-check ng script.js kung bago ang art.js na na-upload
+const ART_VERSION = 14;   // chine-check ng script.js kung bago ang art.js na na-upload
 
 // People: used for the player avatar and the customers
 const PEOPLE = [
@@ -234,3 +234,195 @@ Object.assign(ART, {
   paint_rosas: paintCan("#d98ba8"),
   paint_dilaw: paintCan("#e5b94a"),
 });
+
+// ===== v14: bagong disenyo ng lahat ng paninda (64x64, may outline, shading at detalye) =====
+(() => {
+  const INK = "#2b1d12";
+  const O = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+  const O1 = `stroke="${INK}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"`;
+  const FONT = `font-family="Baloo 2,Trebuchet MS,sans-serif" font-weight="800" text-anchor="middle"`;
+  const label = (x, y, size, txt, fill = "#fff", stroke = "#00000055") =>
+    `<text x="${x}" y="${y}" font-size="${size}" ${FONT} fill="${fill}" stroke="${stroke}" stroke-width=".5">${txt}</text>`;
+
+  // sachet o bag na may ngipin sa taas at baba
+  const pack = (x, y, w, h, fill, teeth = 6) => {
+    const s = w / teeth, d = 3;
+    let t = `M${x} ${y}`;
+    for (let i = 0; i < teeth; i++) t += `l${s / 2} ${d}l${s / 2} ${-d}`;
+    t += `V${y + h}`;
+    for (let i = 0; i < teeth; i++) t += `l${-s / 2} ${-d}l${-s / 2} ${d}`;
+    return `<path d="${t}Z" fill="${fill}" ${O}/>` +
+      `<path d="M${x + 3} ${y + 8}h${w - 6}M${x + 3} ${y + h - 8}h${w - 6}" stroke="#000" stroke-opacity=".25" stroke-width="1.2"/>` +
+      `<path d="M${x + 5} ${y + 15}V${y + h - 15}" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>`;
+  };
+  const cup = (x, y, liquid = "#7b4a26") =>      // tasa na may usok
+    `<path d="M${x} ${y}h14v7a7 7 0 0 1-14 0z" fill="#fff4d6" ${O1}/><path d="M${x + 1.5} ${y + 1.5}h11" stroke="${liquid}" stroke-width="2.4" stroke-linecap="round"/>` +
+    `<path d="M${x + 14} ${y + 2}h2a3 3 0 0 1 0 6h-2.5" fill="none" ${O1}/>` +
+    `<path d="M${x + 4} ${y - 3}q-2-3 0-6M${x + 9} ${y - 3}q-2-3 0-6" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+
+  const candyG = (c, light) =>
+    `<path d="M-12 0L-27 -12L-24 0L-27 12Z" fill="${light}" ${O1}/><path d="M12 0L27 -12L24 0L27 12Z" fill="${light}" ${O1}/>` +
+    `<path d="M-23 -6l5 3M-23 6l5-3M23 -6l-5 3M23 6l-5-3" stroke="${INK}" stroke-width="1" opacity=".45"/>` +
+    `<ellipse rx="14" ry="11" fill="${c}" ${O}/>` +
+    `<path d="M-6 -10q5 10 0 20M2 -11q5 11 0 22M9 -9q4 9 0 18" stroke="#fff" stroke-opacity=".8" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
+    `<ellipse cx="-6" cy="-5" rx="4" ry="2.4" fill="#fff" opacity=".65" transform="rotate(-25 -6 -5)"/>`;
+  const roll = (x, y) =>
+    `<g transform="translate(${x} ${y})"><ellipse rx="15" ry="11" fill="#d4913f" ${O}/><ellipse cx="-1" cy="-3" rx="10" ry="5" fill="#f2c27c" opacity=".85"/>` +
+    `<path d="M-7 -1q7 5 14 0" stroke="#7a4a1f" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+    `<path d="M-10 5q10 6 20 0" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3" stroke-linecap="round"/></g>`;
+  const egg = (x, y, fill, hi) =>
+    `<g transform="translate(${x} ${y})"><path d="M0 -17C9 -17 14 -5 14 4A14 14 0 0 1 -14 4C-14 -5 -9 -17 0 -17Z" fill="${fill}" ${O}/>` +
+    `<path d="M-8 -3q1-8 6-11" stroke="${hi}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>` +
+    `<path d="M-9 9q8 7 17 0" stroke="#000" stroke-opacity=".13" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  const sparkle = (x, y, s = 3) => `<path d="M${x} ${y - s}L${x + s / 3} ${y - s / 3}L${x + s} ${y}L${x + s / 3} ${y + s / 3}L${x} ${y + s}L${x - s / 3} ${y + s / 3}L${x - s} ${y}L${x - s / 3} ${y - s / 3}Z" fill="#fff"/>`;
+
+  Object.assign(ART, {
+    candy: ["0 0 64 64",
+      `<g transform="translate(41 20) rotate(-22) scale(.62)">${candyG("#f2c230", "#ffe08a")}</g>` +
+      `<g transform="translate(29 41) scale(.9)">${candyG("#e0457a", "#f7a8c4")}</g>`],
+
+    pandesal: ["0 0 64 64",
+      roll(32, 24) + roll(19, 43) + roll(45, 43) +
+      `<g fill="#fff" opacity=".6"><circle cx="25" cy="20" r="1"/><circle cx="38" cy="22" r="1.2"/><circle cx="14" cy="40" r="1"/><circle cx="50" cy="39" r="1"/><circle cx="31" cy="47" r="1"/></g>`],
+
+    biscuit: ["0 0 64 64",
+      pack(13, 6, 38, 52, "#3b78c4", 6) +
+      `<rect x="13" y="12" width="38" height="8" fill="#f2c230" opacity=".95"/><path d="M13 12h38M13 20h38" stroke="${INK}" stroke-width="1.2"/>` +
+      `<rect x="19" y="24" width="26" height="20" rx="3" fill="#fff4d6" ${O1}/>` +
+      `<rect x="22" y="27" width="20" height="7" rx="1.5" fill="#e8b45e" ${O1}/><rect x="24" y="35" width="20" height="7" rx="1.5" fill="#d9a04a" ${O1}/>` +
+      `<g fill="#8a5a1f"><circle cx="27" cy="30.5" r=".9"/><circle cx="32" cy="30.5" r=".9"/><circle cx="37" cy="30.5" r=".9"/><circle cx="29" cy="38.5" r=".9"/><circle cx="34" cy="38.5" r=".9"/><circle cx="39" cy="38.5" r=".9"/></g>` +
+      label(32, 54, 7.5, "BISKWIT")],
+
+    egg: ["0 0 64 64",
+      `<path d="M5 47h54l-5 14H10z" fill="#cbb98f" ${O}/><path d="M12 53q20 4 40 0" stroke="#000" stroke-opacity=".15" stroke-width="3" fill="none"/>` +
+      egg(40, 33, "#f7f0e0", "#fff") + egg(23, 35, "#dba368", "#f7d9b0")],
+
+    soda: ["0 0 64 64",
+      `<path d="M27 9h10v9c0 3 9 5 9 12v25a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V30c0-7 9-9 9-12z" fill="#6b2a12" ${O}/>` +
+      `<g fill="#fff" opacity=".28"><circle cx="26" cy="31" r="1.6"/><circle cx="35" cy="27" r="1.2"/><circle cx="40" cy="33" r="1.4"/><circle cx="30" cy="22" r="1"/></g>` +
+      `<path d="M22 31v7" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>` +
+      `<rect x="18" y="38" width="28" height="15" fill="#d8352a" ${O}/>` +
+      `<path d="M18 46q3.5-4 7 0t7 0t7 0t7 0v7H18z" fill="#fff" opacity=".92"/>` +
+      label(32, 51, 7, "COLA", "#d8352a", "none") +
+      `<rect x="26" y="4" width="12" height="6" rx="1.5" fill="#c9302c" ${O}/><path d="M29 5v4M32 5v4M35 5v4" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>` +
+      `<path d="M21 56h22" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>`],
+
+    noodles: ["0 0 64 64",
+      pack(8, 7, 48, 50, "#f08a1e", 7) +
+      `<rect x="8" y="13" width="48" height="8" fill="#c9302c" opacity=".92"/><path d="M8 13h48M8 21h48" stroke="${INK}" stroke-width="1.2"/>` +
+      `<path d="M26 17h12" stroke="#ffd35a" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<path d="M17 36h30a15 12 0 0 1-30 0z" fill="#fff4d6" ${O1}/><path d="M20 41q12 4 24 0" stroke="#d8352a" stroke-width="1.6" fill="none"/>` +
+      `<path d="M18 34q4-9 8-1t8-1t8 1t6-1" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M18 34q4-9 8-1t8-1t8 1t6-1" stroke="#ffd35a" stroke-width="3.4" fill="none" stroke-linecap="round"/>` +
+      `<path d="M26 27q-3-4 0-8M33 27q-3-4 0-8M40 27q-3-4 0-8" stroke="#fff" stroke-opacity=".85" stroke-width="1.8" fill="none" stroke-linecap="round"/>` +
+      label(32, 54, 7.5, "PANCIT")],
+
+    salt: ["0 0 64 64",
+      `<path d="M20 9h24l3 10H17z" fill="#9aa7ae" ${O}/><g fill="${INK}"><circle cx="26" cy="13" r="1.3"/><circle cx="32" cy="13" r="1.3"/><circle cx="38" cy="13" r="1.3"/></g>` +
+      `<path d="M17 19h30l2 37a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4z" fill="#eaf6fb" ${O}/>` +
+      `<path d="M16.5 30h31l1.6 26a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4z" fill="#fff" opacity=".85"/>` +
+      `<rect x="16" y="35" width="32" height="15" fill="#3b78c4" ${O1}/>` + label(32, 46.5, 8.5, "ASIN") +
+      `<path d="M22 22v9" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>` +
+      sparkle(51, 24, 4) + sparkle(12, 36, 3)],
+
+    soap: ["0 0 64 64",
+      `<g transform="rotate(-8 32 38)"><rect x="7" y="24" width="50" height="28" rx="9" fill="#2f9a7a" ${O}/><rect x="13" y="29" width="38" height="18" rx="6" fill="#7fd4b6" ${O1}/>` +
+      label(32, 42, 10, "SABON", "#1c6b52", "none") + `<path d="M14 28q10-3 20-2" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6" fill="none"/></g>` +
+      `<g fill="#e6fbff" stroke="#5ab5c8" stroke-width="1.2"><circle cx="48" cy="14" r="7"/><circle cx="38" cy="9" r="4"/><circle cx="55" cy="26" r="3.5"/></g>` +
+      `<path d="M45 11q2-2 4 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>`],
+
+    icecandy: ["0 0 64 64",
+      `<path d="M27 13l-10-3 3 9zM37 13l10-3-3 9z" fill="#e8e0f5" ${O1}/>` +
+      `<path d="M25 21q-2-9 7-10q9 1 7 10z" fill="#e8e0f5" ${O}/>` +
+      `<path d="M21 20h22l3 7v27a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7V27z" fill="#b07df0" ${O}/>` +
+      `<path d="M18 27l3-7h22l3 7z" fill="#fff" opacity=".35"/>` +
+      `<path d="M25 30v22" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M38 34v8M38 47v3" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>` +
+      `<path d="M21 56q11 4 22 0" stroke="#000" stroke-opacity=".15" stroke-width="3" fill="none"/>` + sparkle(50, 38, 4) + sparkle(13, 46, 3)],
+
+    coffee: ["0 0 64 64",
+      pack(6, 8, 28, 48, "#6b3f1e", 4) + pack(32, 12, 26, 48, "#9a6a3c", 4) +
+      cup(12, 31) + label(20, 52, 7.5, "KAPE") +
+      `<g transform="translate(45 36) rotate(-25)"><ellipse rx="6" ry="9" fill="#4a2a12" ${O1}/><path d="M0 -9q-4 9 0 18" stroke="#c68b59" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>` +
+      label(45, 54, 7, "3in1")],
+
+    shampoo: ["0 0 64 64",
+      pack(6, 8, 28, 48, "#e0558a", 4) + pack(32, 12, 26, 48, "#f58db3", 4) +
+      `<path d="M20 22q8 11 0 19q-8-8 0-19z" fill="#fff" ${O1}/><path d="M16 33q4 3 8 0" stroke="#e0558a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+      `<path d="M41 24q8 5 0 10t0 10t8 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+      sparkle(46, 18, 3.4) + sparkle(14, 49, 3)],
+
+    water: ["0 0 64 64",
+      `<path d="M27 11h10v5c0 3 9 5 9 12v27a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V28c0-7 9-9 9-12z" fill="#cfeefa" ${O}/>` +
+      `<path d="M18 31h28v24a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="#6ec1e4" opacity=".75"/>` +
+      `<path d="M18.5 23c0-6 8-8 8-12" stroke="${INK}" stroke-width="0" fill="none"/>` +
+      `<rect x="18" y="35" width="28" height="13" fill="#fff" ${O1}/><path d="M18 42q3.5-3 7 0t7 0t7 0t7 0" stroke="#3a9bc7" stroke-width="2.2" fill="none"/>` +
+      `<path d="M32 38q3 3 0 5q-3-2 0-5z" fill="#3a9bc7"/>` +
+      `<path d="M22 20v9" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M21 52h22" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>` +
+      `<rect x="26" y="5" width="12" height="7" rx="2" fill="#3a9bc7" ${O}/><path d="M29 6v5M32 6v5M35 6v5" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`],
+
+    chips: ["0 0 64 64",
+      pack(8, 5, 48, 54, "#f2c230", 7) +
+      `<rect x="8" y="11" width="48" height="10" fill="#c9302c"/><path d="M8 11h48M8 21h48" stroke="${INK}" stroke-width="1.2"/>` +
+      `<path d="M32 22l3 7 7-3-4 6 7 4-8 1 1 8-6-5-6 5 1-8-8-1 7-4-4-6 7 3z" fill="#fff4d6" opacity=".85"/>` +
+      `<g ${O1}><circle cx="23" cy="38" r="8" fill="#e8892a"/><circle cx="40" cy="40" r="7.5" fill="#ee9a35"/><circle cx="31" cy="30" r="6" fill="#e07a1e"/></g>` +
+      `<g fill="#fff" opacity=".5"><ellipse cx="21" cy="35" rx="3" ry="1.6"/><ellipse cx="38" cy="37" rx="3" ry="1.5"/></g>` +
+      label(32, 55, 9, "CHIPS", "#c9302c", "#ffffff")],
+
+    rice: ["0 0 64 64",
+      `<g fill="#fffdf2" ${O1}><ellipse cx="25" cy="15" rx="3.2" ry="1.8" transform="rotate(-20 25 15)"/><ellipse cx="32" cy="11" rx="3.2" ry="1.8"/><ellipse cx="39" cy="15" rx="3.2" ry="1.8" transform="rotate(20 39 15)"/><ellipse cx="29" cy="17" rx="3.2" ry="1.8"/><ellipse cx="35" cy="17" rx="3.2" ry="1.8"/></g>` +
+      `<path d="M16 22h32l8 36H8z" fill="#dcc99a" ${O}/>` +
+      `<path d="M15 22q17-9 34 0z" fill="#c9b27a" ${O}/><path d="M17 22q15 5 30 0" stroke="#7a4a1f" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+      `<path d="M13 32h38M11 42h42M10 52h44" stroke="#000" stroke-opacity=".1" stroke-width="2"/>` +
+      `<rect x="21" y="35" width="22" height="13" rx="2.5" fill="#c9302c" ${O1}/>` + label(32, 45, 7.5, "BIGAS") +
+      `<path d="M13 56h38" stroke="${INK}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".5"/>`],
+
+    load: ["0 0 64 64",
+      `<rect x="16" y="4" width="32" height="56" rx="7" fill="${INK}"/>` +
+      `<rect x="19.5" y="11" width="25" height="40" rx="2.5" fill="#2a9d8f"/>` +
+      `<path d="M19.5 11h25v10l-25 8z" fill="#fff" opacity=".14"/>` +
+      `<g fill="#fff"><rect x="34" y="14" width="2.2" height="3"/><rect x="37" y="13" width="2.2" height="4"/><rect x="40" y="12" width="2.2" height="5"/></g>` +
+      `<circle cx="32" cy="32" r="10.5" fill="#ffc93c" ${O1}/><g stroke="#7a5a00" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M28.5 38V26h5a3.4 3.4 0 0 1 0 6.8h-5"/><path d="M26.5 29h9.5M26.5 31.8h9.5"/></g>` +
+      `<rect x="25" y="44" width="14" height="3" rx="1.5" fill="#fff" opacity=".75"/>` +
+      `<rect x="27.5" y="6.5" width="9" height="2.2" rx="1.1" fill="#555"/><circle cx="32" cy="55.5" r="2.2" fill="#555"/>` +
+      `<path d="M46 14q4 0 4 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".0"/>` + sparkle(53, 12, 4)],
+
+    sardines: ["0 0 64 64",
+      `<path d="M9 24v26c0 5 10 8 23 8s23-3 23-8V24z" fill="#d8352a" ${O}/>` +
+      `<path d="M9 42q23 8 46 0" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none"/>` +
+      `<ellipse cx="32" cy="24" rx="23" ry="8" fill="#cfd6db" ${O}/><ellipse cx="32" cy="24" rx="17" ry="5.5" fill="#aeb7bd" ${O1}/>` +
+      `<ellipse cx="43" cy="22" rx="7" ry="3.6" fill="none" stroke="#7f8a91" stroke-width="2.2"/><path d="M36 23q4 4 9 1" stroke="#7f8a91" stroke-width="2" fill="none"/>` +
+      `<g transform="translate(32 41)"><path d="M-12 0q12-9 24 0q-12 9-24 0z" fill="#9fd0e8" ${O1}/><path d="M12 0l7-5v10z" fill="#9fd0e8" ${O1}/><circle cx="-7" cy="-1" r="1.5" fill="${INK}"/><path d="M-3 -3q2 3 0 6" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/></g>` +
+      label(32, 54, 6.5, "SARDINAS")],
+
+    milk: ["0 0 64 64",
+      pack(15, 5, 34, 54, "#4a7fd1", 5) +
+      `<circle cx="32" cy="28" r="12" fill="#fff" ${O1}/>` +
+      `<path d="M26 20h12l-1.5 17a2 2 0 0 1-2 1.7h-5a2 2 0 0 1-2-1.7z" fill="#e8f3ff" ${O1}/><path d="M26.8 26h10.4l-.9 11a1.6 1.6 0 0 1-1.6 1.4h-5.4a1.6 1.6 0 0 1-1.6-1.4z" fill="#fff" ${O1}/>` +
+      `<path d="M27 20q2-4 5-2t5 2" stroke="${INK}" stroke-width="1.3" fill="#fff"/>` +
+      `<rect x="15" y="43" width="34" height="9" fill="#2f5aa0" opacity=".9"/>` + label(32, 50.5, 7.5, "GATAS")],
+
+    choco: ["0 0 64 64",
+      pack(15, 5, 34, 54, "#7b4a26", 5) +
+      `<circle cx="32" cy="26" r="12" fill="#fff4d6" ${O1}/>` + cup(25, 24) +
+      `<g transform="translate(24 42) rotate(-20)"><ellipse rx="4.4" ry="6.4" fill="#c68b59" ${O1}/><path d="M0 -6q-3 6 0 12" stroke="#7b4a26" stroke-width="1.4" fill="none"/></g>` +
+      `<g transform="translate(40 43) rotate(20)"><ellipse rx="4.4" ry="6.4" fill="#d8a06a" ${O1}/><path d="M0 -6q3 6 0 12" stroke="#7b4a26" stroke-width="1.4" fill="none"/></g>` +
+      `<rect x="15" y="46" width="34" height="9" fill="#4e2e16" opacity=".9"/>` + label(32, 53.5, 7.5, "CHOCO")],
+
+    bar: ["0 0 64 64",
+      `<g transform="rotate(-8 32 34)">` +
+      `<rect x="8" y="12" width="50" height="40" rx="4" fill="#6b3a22" ${O}/>` +
+      `<path d="M20.5 12v40M33 12v40M45.5 12v40M8 25h50M8 38h50" stroke="#3e2012" stroke-width="1.8"/>` +
+      `<g stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"><path d="M12 16h5M24 16h6M36 16h6M48 16h6M12 29h5M24 29h6"/></g>` +
+      `<path d="M6 36l5-4 5 4 5-4 5 4 5-4 5 4 5-4 5 4 5-4 3 3v17a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#c9302c" ${O}/>` +
+      `<path d="M6 44h54v5H6z" fill="#f2c230"/><path d="M6 44h54M6 49h54" stroke="${INK}" stroke-width="1.2"/>` +
+      label(33, 42.2, 7, "CHOCO", "#fff", "none") +
+      `<path d="M9 16h12" stroke="#fff" stroke-width="2" opacity=".0"/></g>`],
+
+    milkbig: ["0 0 64 64",
+      `<path d="M44 12l11-7" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M44 12l11-7" stroke="#f2c230" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M10 20v32c0 5 9 8 22 8s22-3 22-8V20z" fill="#e8f0fa" ${O}/>` +
+      `<rect x="10" y="30" width="44" height="18" fill="#2f6fb0" ${O1}/>` +
+      `<path d="M10 30q5.5-4 11 0t11 0t11 0t11 0v4H10z" fill="#fff" opacity=".9"/>` + label(32, 44.5, 8.5, "GATAS") +
+      `<ellipse cx="32" cy="20" rx="22" ry="8" fill="#2f6fb0" ${O}/><ellipse cx="32" cy="20" rx="17" ry="5.5" fill="#4a8fd1" ${O1}/><ellipse cx="32" cy="19" rx="9" ry="2.4" fill="#fff" opacity=".6"/>` +
+      `<path d="M16 54v-18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>`],
+  });
+})();
