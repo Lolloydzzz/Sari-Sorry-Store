@@ -227,11 +227,12 @@ const SFX = {
   buzz:   [[150, 0, 0.22, "sawtooth"]],
   jingle: [[660, 0, 0.12], [880, 0.12, 0.12], [1175, 0.24, 0.3]],
   news:   [[784, 0, 0.1], [784, 0.15, 0.1], [1047, 0.32, 0.3]],
+  key:    [[1500, 0, 0.04, "square", 0.035]],
 };
 function sfx(name) {
   if (muted || !SFX[name] || !audio()) return;
   const t = audioCtx.currentTime;
-  SFX[name].forEach(([f, d0, d, type]) => tone(f, t + d0, d, type || "sine"));
+  SFX[name].forEach(([f, d0, d, type, vol]) => tone(f, t + d0, d, type || "sine", vol));
 }
 const TUNE = [392, 440, 523, 440, 392, 330, 392, 0, 440, 523, 587, 523, 440, 392, 330, 0];
 function startRadio() {          // may tugtog lang kung may Radyo sa decor
@@ -916,7 +917,7 @@ function customerLeaves() {
 // ===== Tray at pagbibigay ng order =====
 function addToTray(id) {
   if (byId(id).special) {                              // Load: hindi ilalagay sa tray
-    if (open && state.hasCustomer && state.load && !state.pay) $("ldNum").focus();
+    if (open && state.hasCustomer && state.load && !state.pay) setMsg("I-tap ang number at halaga sa phone.");
     else setMsg("Pang-load ito. Hintayin ang customer na magpapa-load.", true);
     return;
   }
@@ -960,28 +961,78 @@ function nextLoadCustomer() {
   sfx("bell");
   $("counter").hidden = true;                        // form ang lalabas sa halip na tray
   $("loadForm").hidden = false;
-  $("ldNum").value = "";
-  $("ldAmt").value = "";
-  if (!window.matchMedia?.("(pointer: coarse)").matches) $("ldNum").focus();   // sa phone, ikaw ang pipindot para di biglang lumabas ang keyboard
+  phoneReset();                                      // malinis na phone para sa bagong customer
   renderTray();
   updatePatience();
+}
+// ===== Phone: pindutin ang number (5 digits) at halaga ng load =====
+let phone = { num: "", amt: "", field: "num" };
+function buildPhone() {
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "send"].forEach((k) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = k === "del" ? "del" : k === "send" ? "send" : "";
+    b.textContent = k === "del" ? "DEL" : k === "send" ? "SEND" : k;
+    b.addEventListener("click", () => { phoneKey(k); if (b.blur) b.blur(); });
+    $("phKeys").appendChild(b);
+  });
+  LOAD_AMOUNTS.forEach((a) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.a = String(a); b.textContent = "₱" + a;
+    b.addEventListener("click", () => {
+      if (!open || !state || !state.load || state.pay || state.change) return;
+      phone.amt = String(a); phone.field = "amt"; sfx("key"); renderPhone();
+      if (b.blur) b.blur();
+    });
+    $("ldChips").appendChild(b);
+  });
+  $("phNumBtn").addEventListener("click", () => { phone.field = "num"; renderPhone(); });
+  $("phAmtBtn").addEventListener("click", () => { phone.field = "amt"; renderPhone(); });
+}
+function renderPhone() {
+  $("phNum").innerHTML = Array.from({ length: 5 }, (_, i) =>
+    `<i class="${phone.field === "num" && i === phone.num.length ? "cur" : ""}">${phone.num[i] || ""}</i>`).join("");
+  $("phAmt").innerHTML = `<span class="peso">₱</span>${phone.amt}<u class="${phone.field === "amt" ? "cur" : ""}"></u>`;
+  $("phNumBtn").classList.toggle("on", phone.field === "num");
+  $("phAmtBtn").classList.toggle("on", phone.field === "amt");
+  [...$("ldChips").children].forEach((b) => b.classList.toggle("on", b.dataset.a === phone.amt));
+}
+function phoneReset() { phone = { num: "", amt: "", field: "num" }; renderPhone(); }
+function phoneKey(k) {
+  if (!open || !state || !state.load || state.pay || state.change) return;
+  sfx("key");
+  if (k === "send") return sendLoad();
+  if (k === "del") {
+    if (phone.field === "amt" && !phone.amt) phone.field = "num";    // wala nang laman ang halaga: balik sa number
+    phone[phone.field] = phone[phone.field].slice(0, -1);
+  } else if (phone.field === "num") {
+    if (phone.num.length < 5) phone.num += k;
+    if (phone.num.length === 5) phone.field = "amt";                  // kumpleto na ang number: halaga naman
+  } else if (phone.amt.length < 3 && !(phone.amt === "" && k === "0")) {
+    phone.amt += k;
+  }
+  renderPhone();
 }
 function sendLoad() {
   const L = state && state.load;
   if (!open || !state.hasCustomer || !L || state.pay || state.change) return;
-  const num = $("ldNum").value.trim(), amtTxt = $("ldAmt").value.trim();
-  if (num.length !== 5) return setMsg("5 digits lang po ang number.", true);
-  if (!amtTxt) return setMsg("Ilagay mo kung magkano ang ilo-load.", true);
+  const num = phone.num, amtTxt = phone.amt;
+  if (num.length !== 5) { phone.field = "num"; renderPhone(); return setMsg("5 digits lang po ang number.", true); }
+  if (!amtTxt) { phone.field = "amt"; renderPhone(); return setMsg("Ilagay mo kung magkano ang ilo-load.", true); }
   if (num !== L.number || Number(amtTxt) !== L.amount) {
     state.patience = Math.max(500, state.patience - state.patienceMax * 0.15);
-    setMsg(num !== L.number ? "Ay mali po yung number!" : "Mali po yung halaga ng load!", true);
+    const wrongNum = num !== L.number;
+    if (wrongNum) { phone.num = ""; phone.field = "num"; } else { phone.amt = ""; phone.field = "amt"; }   // ulitin ang maling bahagi
+    renderPhone();
+    setMsg(wrongNum ? "Ay mali po yung number!" : "Mali po yung halaga ng load!", true);
+    $("phone").classList.add("bad");
     $("bubble").classList.add("shake");
-    setTimeout(() => $("bubble").classList.remove("shake"), 300);
+    setTimeout(() => { $("phone").classList.remove("bad"); $("bubble").classList.remove("shake"); }, 350);
     window.navigator?.vibrate?.(80);
     sfx("buzz");
     return;
   }
-  resetChangeUI();                                   // balik ang counter at nakatago ang form
+  resetChangeUI();                                   // balik ang counter at nakatago ang phone
   setMsg(`Na-send na ang ₱${L.amount} na load!`);
   proceedPayment();
 }
@@ -1374,7 +1425,7 @@ function openAch() {
 }
 
 // ===== Version check: tugma ba ang lahat ng file? =====
-const APP_VERSION = 14;
+const APP_VERSION = 15;
 function checkVersions() {
   const bar = $("verBar");
   if (!bar || typeof getComputedStyle !== "function") return;
@@ -1419,10 +1470,15 @@ $("codeLoad").addEventListener("click", loadCode);
 $("codeBack").addEventListener("click", openMenu);
 document.addEventListener("pointerdown", () => { if (!muted) audio(); }, { once: true });   // para gumana ang tunog sa phone
 updateSoundBtn();
-$("ldSend").addEventListener("click", sendLoad);
-["ldNum", "ldAmt"].forEach((id) => {
-  $(id).addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); });   // numbers lang
-  $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") sendLoad(); });
+buildPhone();
+phoneReset();
+document.addEventListener("keydown", (e) => {          // sa computer, pwede ring gamitin ang keyboard
+  if (!state || !open || !state.load || $("loadForm").hidden) return;
+  const t = (e.target && e.target.tagName) || "";
+  if (/^(INPUT|TEXTAREA)$/.test(t)) return;
+  if (/^[0-9]$/.test(e.key)) phoneKey(e.key);
+  else if (e.key === "Backspace") phoneKey("del");
+  else if (e.key === "Enter" && t !== "BUTTON") { e.preventDefault(); phoneKey("send"); }
 });
 $("achBtn").addEventListener("click", openAch);
 $("achBack").addEventListener("click", openMenu);
