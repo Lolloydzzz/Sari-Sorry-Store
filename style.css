@@ -510,7 +510,7 @@ body { background: linear-gradient(#f2a35a 0, #f4d596 30%, #8d8576 30%, #55524d 
 .wall.deco .sachets { display: none; }
 
 /* ===== v12: porch, layers at version check ===== */
-html { --css-version: 13; }
+html { --css-version: 14; }
 .overlay { z-index: 50; }                       /* laging nasa ibabaw ng karatula, bintana at counter */
 .toast { z-index: 60; }
 .oc { z-index: 6; }
@@ -583,3 +583,16 @@ html { --css-version: 13; }
   animation: wave 1s ease-out infinite;
 }
 @keyframes wave { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.5); } }
+
+/* ===== v14: mas magandang display ng mga paninda ===== */
+.item { padding: 6px 2px 5px; gap: 1px; }
+.item .e {                                   /* malaki ang drawing, walang bilog; may malambot na ilaw sa likod */
+  width: 56px; height: 56px; padding: 0; border-radius: 50%; position: relative;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 68%);
+}
+.item .e .ico { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .28)); transition: transform .15s ease; }
+.item:hover .e .ico { transform: translateY(-2px) scale(1.04); }
+.item:active .e .ico { transform: scale(.97); }
+.item .n { margin-top: -2px; }
+@media (max-width: 430px) { .item .e { width: 52px; height: 52px; } }
+@media (prefers-reduced-motion: reduce) { .item .e .ico { transition: none; } }
