@@ -1374,7 +1374,7 @@ function openAch() {
 }
 
 // ===== Version check: tugma ba ang lahat ng file? =====
-const APP_VERSION = 13;
+const APP_VERSION = 14;
 function checkVersions() {
   const bar = $("verBar");
   if (!bar || typeof getComputedStyle !== "function") return;
