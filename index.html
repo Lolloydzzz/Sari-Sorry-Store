@@ -1,227 +1,228 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#143f45">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Sari-Sari Store Tycoon (Beta)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lilita+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Floppy Fish</title>
+<script>
+/* if the game cannot start, say why on the loading screen instead of staying on "Connecting..." */
+window.__INDEX_V = 4;          // app.js checks this, so an old index.html is noticed
+window.__bootErrs = [];
+function __showBoot() {
+  var m = document.getElementById('bootmsg'), b = document.getElementById('boot');
+  if (m && b && !b.hidden && window.__bootErrs.length) m.textContent = window.__bootErrs[0];
+}
+window.__bootFail = function (src) {
+  window.__bootErrs.push('Could not load "' + src + '". Upload that file to GitHub in the same folder with exactly this name, then refresh.');
+  __showBoot();
+};
+window.addEventListener('error', function (e) {
+  if (e.target && e.target !== window) return;
+  window.__bootErrs.push('Something went wrong: ' + (e.message || 'unknown error') + ' (' + String(e.filename || '').split('/').pop() + ' line ' + e.lineno + '). Make sure every file is the newest version.');
+  __showBoot();
+});
+document.addEventListener('DOMContentLoaded', __showBoot);
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3a84a3">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>try{var t=localStorage.getItem('ff2.theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';document.documentElement.dataset.theme=t||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="game">
-    <div class="verBar" id="verBar" hidden></div>
-    <header class="hud">
-      <div class="stat" id="who">-</div>
-      <div class="stat" id="moneyStat"></div>
-      <div class="stat" id="timeStat"></div>
-      <div class="stat" id="lives"></div>
+<div id="app">
+
+  <!-- loading -->
+  <section id="boot">
+    <div class="logo"><div class="logofish" id="bootfish"></div><div><h1>Floppy Fish</h1><p id="bootmsg">Connecting...</p></div></div>
+  </section>
+
+  <!-- log in / sign up -->
+  <section id="auth" hidden>
+    <div class="logo"><div class="logofish" id="authfish"></div><div><h1>Floppy Fish</h1><p>Log in to your angler account.</p></div></div>
+    <div class="card newp">
+      <div class="seg two" id="authTabs" role="tablist">
+        <button type="button" data-act="auth-mode" data-id="login" class="on">Log in</button>
+        <button type="button" data-act="auth-mode" data-id="signup">Sign up</button>
+      </div>
+      <form id="authForm" class="newp">
+        <div><label for="aemail">Email</label><input type="email" id="aemail" autocomplete="email" required></div>
+        <div><label for="apass">Password</label><input type="password" id="apass" autocomplete="current-password" minlength="6" required></div>
+        <div class="err" id="autherr" role="alert"></div>
+        <button class="btn primary big" type="submit" id="asubmit">Log in</button>
+        <button type="button" class="link" data-act="auth-forgot" id="aforgot">Forgot your password?</button>
+      </form>
+      <div class="or">or</div>
+      <button class="btn" type="button" data-act="auth-google">Continue with Google</button>
+      <button class="btn" type="button" data-act="auth-guest">Play as a guest</button>
+      <p class="hint">A guest profile can be saved later by creating an account.</p>
+    </div>
+  </section>
+
+  <!-- create profile -->
+  <section id="create" hidden>
+    <div class="logo"><div class="logofish" id="createfish"></div><div><h1>Floppy Fish</h1><p>Make your angler profile to start.</p></div></div>
+    <form class="card newp" id="createForm" autocomplete="off">
+      <div class="avline"><div data-avprev class="avprev"></div>
+        <div class="grow"><label for="cname">Player name</label>
+          <input type="text" id="cname" maxlength="16" placeholder="Captain Name"></div></div>
+      <div><label>Profile picture</label><div data-avpick></div></div>
+      <div class="err" id="cerr" role="alert"></div>
+      <button class="btn primary big" type="submit">Start fishing</button>
+      <p class="hint" id="createNote"></p>
+    </form>
+  </section>
+
+  <!-- game -->
+  <section id="game" hidden>
+    <div class="top">
+      <button class="avbtn" data-act="tab" data-id="me" aria-label="Open my profile"><div id="topav" class="avc"></div></button>
+      <div class="who"><b id="pn"></b><span id="locline"></span></div>
+      <div class="money" id="coins"></div>
+      <button type="button" class="themebtn bellbtn" id="bellBtn" data-act="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0z" fill="currentColor"/></svg><span class="bn" id="bellN" hidden></span></button>
+      <button type="button" class="themebtn" id="gearBtn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm9 4.3v-1.6l-2.2-.6a7 7 0 0 0-.7-1.6l1.1-2-1.1-1.1-2 1.1a7 7 0 0 0-1.6-.7L14 3h-1.6l-.6 2.2a7 7 0 0 0-1.6.7l-2-1.1-1.1 1.1 1.1 2a7 7 0 0 0-.7 1.6L3 10v1.6l2.2.6a7 7 0 0 0 .7 1.6l-1.1 2 1.1 1.1 2-1.1a7 7 0 0 0 1.6.7l.6 2.2H14l.6-2.2a7 7 0 0 0 1.6-.7l2 1.1 1.1-1.1-1.1-2a7 7 0 0 0 .7-1.6z" fill="currentColor"/></svg></button>
+    </div>
+    <header class="banner">
+      <svg class="bart" viewBox="0 0 900 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="bannerGrad" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#a9c8ff"/><stop offset=".55" stop-color="#6f8ef0"/><stop offset="1" stop-color="#3a4cb6"/></linearGradient></defs>
+        <rect width="900" height="150" fill="url(#bannerGrad)"/>
+        <g fill="#fff" opacity=".24">
+          <path d="M40 78 Q130 8 250 70 Q130 142 40 78Z"/><path d="M250 70 L310 22 V118Z"/>
+          <path d="M470 108 Q520 66 590 100 Q520 140 470 108Z"/><path d="M590 100 L624 74 V128Z"/>
+        </g>
+        <g fill="none" stroke="#fff" stroke-width="3" opacity=".28">
+          <path d="M0 122 Q45 104 90 122 T180 122 T270 122 T360 122 T450 122 T540 122 T630 122 T720 122 T810 122 T900 122"/>
+          <path d="M0 136 Q45 118 90 136 T180 136 T270 136 T360 136 T450 136 T540 136 T630 136 T720 136 T810 136 T900 136"/>
+        </g>
+        <g fill="#fff" opacity=".35"><circle cx="330" cy="40" r="7"/><circle cx="352" cy="22" r="4"/><circle cx="700" cy="36" r="9"/><circle cx="730" cy="60" r="5"/><circle cx="650" cy="20" r="4"/></g>
+      </svg>
+      <div class="btitle">Floppy Fish</div>
+      <nav id="nav">
+        <button data-act="tab" data-id="fish" class="on" type="button">Fish</button>
+        <button data-act="tab" data-id="bag" type="button">Bag<span class="dot" id="bagdot" hidden></span></button>
+        <button data-act="tab" data-id="market" type="button">Town</button>
+        <button data-act="tab" data-id="social" type="button">Social<span class="dot" id="socdot" hidden></span></button>
+        <button data-act="tab" data-id="me" type="button">Me</button>
+      </nav>
     </header>
+    <div id="notice" class="notice" hidden></div>
+    <div id="announce" class="announce" hidden></div>
 
-    <div class="controls">
-      <button id="openBtn">Open Store</button>
-      <button id="closeBtn" hidden>Close Store</button>
-      <button class="ghost" id="marketBtn">Palengke</button>
-      <button class="ghost" id="profileBtn">Profile</button>
-      <button class="ghost iconBtn" id="soundBtn" aria-label="Tunog"></button>
-    </div>
-
-    <div class="eventBar" id="eventBar" hidden></div>
-    <div class="newsBar" id="newsBar" hidden></div>
-
-    <section class="store closed" id="store">
-      <div class="roof"></div>
-      <div class="sign"><b id="signName">Tindahan</b><small>SARI-SARI STORE</small></div>
-
-      <div class="wall">
-        <div class="sachets" id="sachets" aria-hidden="true"></div>
-        <div class="decorWall" id="decorWall" aria-hidden="true"></div>
-        <div class="oc" aria-hidden="true"><i></i><i></i><b id="ocText">SARADO</b></div>
-
-        <div class="window">
-          <div class="scene" aria-hidden="true">
-        <div class="stars"></div>
-        <div class="sun" id="sun"></div><div class="moon" id="moon"></div>
-        <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
-        <svg class="skyline" viewBox="0 0 580 70" preserveAspectRatio="xMidYMax slice">
-          <path class="sil2" d="M0 70V50h36V42l12-8 12 8v8h40V46h30V38l14-9 14 9v12h44V48h34V40l16-10 16 10v10h50V46h30V36l14-8 14 8v14h46V48h40V42l12-8 12 8v8h60v20z"/>
-          <path class="line" d="M0 28Q150 42 300 22Q450 42 580 28"/>
-          <path class="line thick" d="M300 70V16M287 23h26M291 30h18"/>
-          <g class="tree"><path d="M62 70q-4-22 4-42"/><path d="M66 28q-14-4-22 6M66 28q-10-12-24-8M66 28q4-14 18-14M66 28q14-6 24 4M66 28q10 4 14 14"/></g>
-          <g class="tree"><path d="M508 70q4-20-2-38"/><path d="M506 32q-14-2-22 8M506 32q-8-12-22-8M506 32q2-14 16-16M506 32q14-4 24 6M506 32q10 6 12 16"/></g>
-          <path class="sil" d="M128 70V48h44v22zM124 50l26-16 26 16z"/>
-          <rect class="win" x="136" y="54" width="9" height="9"/><rect class="win" x="154" y="54" width="9" height="9"/>
-          <path class="sil" d="M372 70V50h50v20zM368 52l29-17 29 17z"/>
-          <rect class="win" x="380" y="56" width="9" height="9"/><rect class="win" x="404" y="56" width="9" height="9"/>
-          <rect class="ground" y="64" width="580" height="8"/>
-        </svg>
-        <div class="outside" id="outside"></div>
-      </div>
-          <div class="customer" id="customer"></div>
-          <div class="bubble" id="bubble">Sarado pa ang store.</div>
-          <div class="patience"><div id="patienceBar"></div></div>
-          <div class="shutter"></div>
+    <div id="main">
+      <div class="tab on" id="t-fish">
+        <canvas id="scene" aria-label="Fishing scene"></canvas>
+        <div class="chips" id="locChips" role="group" aria-label="Fishing locations"></div>
+        <div id="status" aria-live="polite"></div>
+        <div id="reelbox" hidden>
+          <div class="bar" id="bar"><div id="zone"></div><div id="marker"></div></div>
+          <div class="pips"><span>Catch <b id="hits"></b></span><span>Slips <b id="slips"></b></span></div>
         </div>
+        <button class="btn primary" id="mainbtn" type="button"></button>
+        <div class="chips" id="baitRow" role="group" aria-label="Bait"></div>
+        <div class="hint" id="hint"></div>
+        <div class="chips todayrow" id="todayRow" role="group" aria-label="Today"></div>
+      </div>
 
-        <div class="hanging" id="hanging"></div>
-        <div class="shelf" id="shelf"></div>
-        <div class="ledge" id="ledge"></div>
-
-        <div class="dock">
-          <p class="msg" id="msg" aria-live="polite"></p>
-
-          <div class="counter" id="counter">
-            <div class="tray" id="tray"></div>
-            <div class="buttons">
-              <button id="giveBtn">Ibigay</button>
-              <button id="clearBtn" class="ghost">Linisin</button>
-            </div>
-            <div class="qrWrap"><div class="qr" id="qr"></div><small>QR ng store</small></div>
-          </div>
-
-          <!-- Pa-load -->
-          <div class="loadForm" id="loadForm" hidden>
-            <div class="ldSide">
-              <p class="ldTitle">Pa-load</p>
-              <p class="ldHint">I-tap ang number sa phone. Pindutin naman dito ang halaga ng load.</p>
-              <div class="ldChips" id="ldChips"></div>
-            </div>
-            <div class="phone" id="phone">
-              <div class="phSpeaker"></div>
-              <div class="phScreen">
-                <div class="phBar"><span>Load</span><i class="sig"><b></b><b></b><b></b><b></b></i></div>
-                <button type="button" class="phField on" id="phNumBtn" aria-label="Number ng customer"><small>Number</small><span class="phNum" id="phNum"></span></button>
-                <button type="button" class="phField" id="phAmtBtn" aria-label="Halaga ng load"><small>Halaga</small><span class="phAmt" id="phAmt"></span></button>
-              </div>
-              <div class="phKeys" id="phKeys"></div>
-            </div>
-          </div>
-
-          <!-- Sukli -->
-          <div class="change" id="change" hidden>
-            <div class="chInfo"><span id="chInfo"></span><b id="chSum">Sukli mo: ₱0</b></div>
-            <div class="bills" id="bills"></div>
-            <div class="chips" id="chList"></div>
-            <div class="buttons">
-              <button id="chGive">Ibigay ang Sukli</button>
-              <button id="chReset" class="ghost">Ulitin</button>
-            </div>
-          </div>
+      <div class="tab" id="t-bag"><div id="bagView" class="stack"></div></div>
+      <div class="tab" id="t-market">
+        <div id="townMenu" class="stack"></div>
+        <div id="townSub" class="stack" hidden>
+          <div class="townbar"><button class="btn sm" type="button" data-act="town-back">&lsaquo; Town</button><h2 id="townTitle"></h2></div>
+          <div id="shopView" class="stack" hidden></div>
+          <div id="sellView" class="stack" hidden></div>
+          <div id="marketView" class="stack" hidden></div>
+          <div id="tradeView" class="stack" hidden></div>
         </div>
       </div>
-    </section>
 
-    <div class="overlay hidden" id="overlay">
-
-      <!-- Profile setup -->
-      <section class="card panel" id="p-setup">
-        <span class="beta">BETA</span>
-        <h1>Gumawa ng Profile</h1>
-        <label>Name mo
-          <input id="inName" maxlength="14" placeholder="hal. Ana" autocomplete="off">
-        </label>
-        <label>Pangalan ng store mo
-          <input id="inStore" maxlength="22" placeholder="hal. Tindahan ni Aling Nena" autocomplete="off">
-        </label>
-        <fieldset><legend>Avatar</legend><div class="choices" id="avatars"></div></fieldset>
-        <fieldset><legend>Bakit ka nagtayo ng sari-sari store?</legend><div class="reasons" id="reasons"></div></fieldset>
-        <p class="err" id="setupErr"></p>
-        <button id="saveBtn">Simulan na ang story</button>
-      </section>
-
-      <!-- Story -->
-      <section class="card panel" id="p-story">
-        <div class="storyIcon" id="storyIcon"></div>
-        <p class="storyText" id="storyText"></p>
-        <div class="dots" id="dots"></div>
-        <button id="nextBtn">Next</button>
-      </section>
-
-      <!-- Profile -->
-      <section class="card panel" id="p-menu">
-        <span class="beta">BETA</span>
-        <div class="bigAvatar" id="mAvatar"></div>
-        <h1 id="mName">-</h1>
-        <p class="sub" id="mStore">-</p>
-        <p class="rank" id="mRank">-</p>
-        <p class="wallet">Pera mo: <span class="coin">₱</span> <b id="mWallet">0</b></p>
-        <p class="sub" id="mDay"></p>
-        <div class="stats" id="mStats"></div>
-        <div class="row">
-          <button class="ghost" id="storyBtn">Basahin ulit ang story</button>
-          <button class="ghost" id="editBtn">I-edit ang profile</button>
+      <div class="tab" id="t-social">
+        <div class="seg" id="seg">
+          <button type="button" data-act="stab" data-id="feed" class="on">Feed</button>
+          <button type="button" data-act="stab" data-id="chat">Chat</button>
+          <button type="button" data-act="stab" data-id="people">People</button>
+          <button type="button" data-act="stab" data-id="friends">Friends</button>
+          <button type="button" data-act="stab" data-id="crew">Crew</button>
         </div>
-        <button class="ghost" id="achBtn">Achievements</button>
-        <div class="row">
-          <button class="ghost" id="utangBtn">Kuwaderno ng Utang</button>
-          <button class="ghost" id="codeBtn">Save Code</button>
+        <div class="stack" id="s-feed">
+          <div class="card compose">
+            <label for="postText" class="sr">Write a post</label>
+            <textarea id="postText" rows="2" maxlength="500" placeholder="Share a catch, a tip, or a brag..."></textarea>
+            <button class="btn primary" type="button" data-act="post">Post</button>
+          </div>
+          <div class="stack" id="feedList"></div>
         </div>
-        <button id="closeProfileBtn">Balik sa store</button>
-        <p class="ver">Version 15 · beta</p>
-        <button class="link" id="resetBtn">I-reset ang profile</button>
-      </section>
-
-      <!-- Kuwaderno ng Utang -->
-      <section class="card panel wide" id="p-utang">
-        <h1>Kuwaderno ng Utang</h1>
-        <p class="wallet" id="utTotal"></p>
-        <p class="sub" id="utMsg"></p>
-        <div class="utList" id="utList"></div>
-        <button class="ghost" id="utBack">Balik sa Profile</button>
-      </section>
-
-      <!-- Save Code -->
-      <section class="card panel wide" id="p-code">
-        <h1>Save Code</h1>
-        <p>Kopyahin ito at i-paste sa ibang device para madala ang progress mo. Para i-load ang save mula sa ibang device, i-paste dito ang code at pindutin ang <b>I-load</b>.</p>
-        <textarea class="codeText" id="codeText" spellcheck="false" autocomplete="off"></textarea>
-        <p class="sub" id="codeMsg"></p>
-        <div class="row">
-          <button id="codeCopy">Kopyahin</button>
-          <button class="ghost" id="codeLoad">I-load ang Code</button>
+        <div class="stack" id="s-chat" hidden>
+          <div class="chatbox" id="chatList" aria-live="polite"></div>
+          <form class="chatform" id="chatForm" autocomplete="off">
+            <label for="chatText" class="sr">Chat message</label>
+            <input type="text" id="chatText" maxlength="300" placeholder="Say hi to the lake...">
+            <button class="btn primary" type="submit">Send</button>
+          </form>
         </div>
-        <button class="ghost" id="codeBack">Balik sa Profile</button>
-      </section>
-
-      <!-- Achievements -->
-      <section class="card panel wide" id="p-ach">
-        <h1>Achievements</h1>
-        <p class="wallet" id="achCount"></p>
-        <div class="achList" id="achList"></div>
-        <button class="ghost" id="achBack">Balik sa Profile</button>
-      </section>
-
-      <!-- Palengke (shop) -->
-      <section class="card panel wide" id="p-shop">
-        <h1>Palengke</h1>
-        <p class="wallet">Pera mo: <span class="coin">₱</span> <b id="wallet">0</b></p>
-        <div class="tabs">
-          <button data-tab="stock">Stock</button>
-          <button data-tab="up">Upgrade</button>
-          <button data-tab="prod">Paninda</button>
-          <button data-tab="price">Presyo</button>
-          <button data-tab="dec">Decor</button>
+        <div class="stack" id="s-friends" hidden></div>
+        <div class="stack" id="s-crew" hidden></div>
+        <div class="stack" id="s-people" hidden>
+          <label for="psearch" class="sr">Search players</label>
+          <input type="search" id="psearch" class="search" placeholder="Search players">
+          <div class="seg small" id="psort">
+            <button type="button" data-act="psort" data-id="species" class="on">Most species</button>
+            <button type="button" data-act="psort" data-id="earned">Most coins</button>
+            <button type="button" data-act="psort" data-id="caught">Most caught</button>
+          </div>
+          <div class="stack" id="peopleList"></div>
         </div>
-        <div class="shopList" id="shopList"></div>
-        <button class="ghost" id="shopBack">Balik sa store</button>
-      </section>
+      </div>
 
-      <!-- Tapos na ang shift -->
-      <section class="card panel" id="p-over">
-        <h1 id="oTitle">Tapos na!</h1>
-        <p id="oText"></p>
-        <button id="againBtn">Open ulit</button>
-        <button class="ghost" id="shopBtn2">Pumunta sa Palengke</button>
-        <button class="ghost" id="backStoreBtn">Balik sa store</button>
-      </section>
-
+      <div class="tab" id="t-me"><div id="meView" class="stack"></div></div>
     </div>
-  </main>
-  <div class="toast" id="toast" hidden></div>
-  <script src="art.js?v=15"></script>
-  <script src="script.js?v=15"></script>
+  </section>
+</div>
+
+<!-- catch result -->
+<div id="sheet" hidden>
+  <div class="in" role="dialog" aria-modal="true" aria-labelledby="shn">
+    <div class="big" id="shfish"></div>
+    <div class="badges" id="shbadges"></div>
+    <h2 id="shn"></h2>
+    <div class="muted" id="shinfo"></div>
+    <div class="acts">
+      <button class="btn primary" id="sell" type="button"></button>
+      <button class="btn" id="keep" type="button"></button>
+    </div>
+    <button class="link" id="shareBtn" type="button" hidden>Share on the Feed</button>
+  </div>
+</div>
+
+<!-- generic modal -->
+<div id="modal" hidden>
+  <div class="in" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="mhead"><h2 id="modalTitle"></h2><button class="btn" type="button" data-act="modal-close">Close</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- another player's profile -->
+<div id="pv" hidden>
+  <div class="pvin">
+    <div class="mhead"><h2>Profile</h2><button class="btn" type="button" data-act="pv-close">Back</button></div>
+    <div id="pvBody" class="stack"></div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<!-- Firebase (used by js/db.firebase.js). The Claude-hosted build swaps this for js/db.claude.js. -->
+<script onerror="__bootFail('firebase-app-compat.js')" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script onerror="__bootFail('firebase-auth-compat.js')" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script onerror="__bootFail('firebase-firestore-compat.js')" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script onerror="__bootFail('firebase-config.js')" src="firebase-config.js"></script>
+<script onerror="__bootFail('js/data.js')" src="js/data.js"></script>
+<script onerror="__bootFail('js/fx.js')" src="js/fx.js"></script>
+<script onerror="__bootFail('js/db.firebase.js')" src="js/db.firebase.js"></script>
+<script onerror="__bootFail('js/app.js')" src="js/app.js"></script>
 </body>
 </html>
